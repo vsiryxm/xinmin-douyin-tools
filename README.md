@@ -1,0 +1,35 @@
+# 星明抖音工具箱 · xinmin-douyin-tools
+
+基于抖音开放平台命令行工具（`douyin-open-cli`）的 Agent Skill，**适配 CLI 1.0.12**。装进豆包工作、WorkBuddy、Claude Code、Codex 这类 AI 助手以后，用人话就能让它：
+
+| 玩法 | 你这样说 | 它做什么 |
+|---|---|---|
+| 作品复盘 | 「复盘我的抖音」 | 拉全部可见作品，互动结构分析、内容分型、CSV 导出、每日快照 |
+| 视频拆解 | 「拆解这条抖音」+ 分享口令 | 拉完整文稿，按方法论拆解 |
+| 收藏盘点 | 「看看我的收藏」 | 收藏夹题材聚类、资料价值分析 |
+| 数据卡 | 「出一张分享卡」 | 把任何汇总数据渲染成深色 HUD 风分享卡（三种版式） |
+
+> CLI 1.0.12 起搜索、评论、观看历史、投稿、分身命令已被抖音官方移除，本工具箱只装能跑的功能。
+
+## 安装
+
+1. 让你的 AI 助手装上抖音开放 CLI（安装指南：https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md ），用抖音 APP 扫码登录（授权 1 天过期，过期重扫）。
+2. 把整个 `xinmin-douyin-tools` 文件夹放进 AI 助手的 skill 目录（如 `~/.agents/skills/xinmin-douyin-tools/`）。
+3. 数据卡渲染需要 `pip install playwright && playwright install chromium`，其他脚本只用 Python 标准库。
+
+不会装？把这个文件夹连同上面这段话发给你的 AI，让它自己装。
+
+## 你需要知道的
+
+- 扫一次码授予全部默认权限。不想用了，在抖音「设置—授权管理」撤销。
+- 拉下来的原始数据只存在你本机；AI 写解读时数据会经过你用的模型服务。
+- 实测到的接口事实和坑记在 `experience/notes.md`。
+- 请遵守《抖音CLI开放接口使用说明》：不批量营销、不刷量刷评、不冒充他人；AI 生成的内容发到抖音要标识。本项目与抖音没有合作关系。
+
+## 出身与致谢
+
+本工具箱基于花叔开源的 [huashu-douyin-kit](https://github.com/alchaincyf/huashu-douyin-kit)（MIT 协议）改装：保留部分功能框架与脚本思路，替换品牌与视觉风格（数据卡为自有 HUD 视觉系统），并按抖音 CLI 1.0.12 现状重写。原始版权声明见 `LICENSE`。感谢花叔的开源贡献。
+
+---
+
+**xinmin-douyin-tools** is an Agent Skill built on Douyin's open CLI (`douyin-open-cli`), adapted for CLI 1.0.12. Modes: account review (works analytics, CSV export, daily snapshots), video breakdown (transcript-based), favorites audit, and HUD-style share cards. Forked from huashu-douyin-kit (MIT) with a rebranded visual system. Not affiliated with Douyin.

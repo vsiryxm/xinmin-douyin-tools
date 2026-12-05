@@ -1,0 +1,59 @@
+# 经验（接口真实行为与坑）
+
+格式：结论｜来源｜日期｜状态（已验证/单次观察/待验证）。旧结论被推翻就直接改，不留两条打架的。
+
+> 来源说明：本文件沿用花叔 huashu-douyin-kit（MIT）的实测记录（2026-12-04 及以前条目），并追加 1.0.12 变更记录。多条命令已在 CLI 1.0.12 被移除，历史条目保留作对照。
+
+## 接口事实
+
+- CLI 版本 0.0.39 实验版；扫一次码拿 23 个 scope｜本机实测｜2026-12-04｜已验证
+- 观看历史 `history video`：最多回看约 30 天（实测 237 条，11-04 到 12-04）；`Total` 字段恒为 0，靠 `HasMore` 翻页；观看时间在 `ItemDateMap`，毫秒｜实测｜2026-12-04｜已验证
+- 点赞 `user likes` 时间毫秒，收藏 `user favorites` 时间**微秒**，关注 `user following` 时间**秒**；收藏会有 `FilterReason`（作品已删或不可见）｜实测＋CLI自带Skill文档｜2026-12-04｜已验证
+- 搜索历史 `history search` 只返回 `encrypted_query`，**搜了什么不可读**，只有次数和时间｜实测｜2026-12-04｜已验证
+- 作品列表 `video list`：接口只给 53 个 ID/44 条详情，主页显示 126 个作品；但这 44 条的赞占主页获赞总数 96%，缺的多为小作品或隐藏作品（原因未证实）｜实测｜2026-12-04｜单次观察
+- 作品互动只有点赞/评论/分享/收藏，**没有播放、完播、涨粉**；增长要靠每天跑 `works.py` 存快照自己积累｜实测｜2026-12-04｜已验证
+- `video text` 返回 `high_quality_text`＝字幕＋画面描述，任意公开作品可用，47 分钟视频拿到 38,586 字符，其中27条画面截图链接占15,600，正文约2.3万字符；对外说字数先去掉链接｜实测｜2026-12-04｜已验证
+- `comment list` 可读任意公开作品的评论（不只自己的）；业务数据在 `data.result` 或 `http_responses[].body.data`，脚本两处都兜｜实测｜2026-12-04｜已验证
+- `search video` 结果直接带 `high_quality_text`（全文稿）和点赞数，可按赞排序、限 1/7/180 天；没有热榜命令｜实测｜2026-12-04｜已验证
+- 搜索偶发 `REQUEST_TIMEOUT`，只读请求重试一次即可（hot.py 已内置）｜实测｜2026-12-04｜已验证
+- v.douyin.com 短链：HEAD 不跟跳转，读 Location 里的 `/video/<id>` 即可｜实测｜2026-12-04｜已验证
+- 分身：首次 `avatar create` 返回 40005 要求先同意《AI分身生成服务协议》；同意后 create 两步都 err_no=0 但 CLI 报 `WRITE_OUTCOME_UNKNOWN`，用 `high-code-avatar get` 的 `Exists=true` 确认已建；自动人设约 3 分钟后在 `avatar profile get` 可读｜实测｜2026-12-04｜已验证
+- `avatar profile update` 返回 `WRITE_OUTCOME_UNKNOWN`，立刻读回仍是旧人设；约十几分钟后新人设上线（应是审核延迟）。不要因为立刻读回不一致就重发｜实测｜2026-12-04｜已验证
+
+## 坑
+
+- **上传超时写死 120 秒**，没有参数能改。上行约 180KB/s 时 40MB 视频失败、2MB 成功。`publish_prep.py` 会先测速估时｜实测｜2026-12-04｜已验证
+- 首次直接下载安装包可能很慢超时；可先下载并校验 SHA256，再 `install.sh --archive-dir` 本地装｜实测｜2026-12-04｜已验证
+- 照妖镜的时间要按「看的时候人在哪」算，不能用电脑当前时区：用户30天里跨了4个时区，按机器时区算出高峰「下午4点」，按行程分段重算是「傍晚5到7点」，凌晨条数也变了。旅行中的用户先问行程，用 `mirror_stats.py --tz-offsets tz.json`（[[截止日期, UTC偏移], ...]）｜独立审校发现｜2026-12-04｜已验证
+- 凌晨观看常常集中在一两个晚上（实测11条里8条是同一晚），出结论前看 `late_night.nights`，别写成「常熬夜」｜实测｜2026-12-04｜已验证
+- 收藏夹/点赞/关注接口拉的是全部，不是近30天；和30天的观看并列对比时要写清口径｜独立审校发现｜2026-12-04｜已验证
+- CLI 0.0.39 命令清单里没有：推荐流、点赞／关注／收藏、读私信／发私信、下载视频、按 sec_uid 或主页链接查人、列别人作品。`search users --keyword <sec_uid>` 报 28001007 invalid keyword｜实测＋--help｜2026-12-04｜已验证
+- 分身没有「回某一条评论」的命令，分身回复只走场景运行时；`comment reply` 是以本人账号回｜CLI文档comment.md＋--help｜2026-12-04｜已验证
+- `avatar biz activate --biz-id comment --yes` 第一次返回 HTTP 502（upstream failed），`biz list` 回读为空说明没开成，再发一次成功（`Active: true`，`BizIdList=["comment"]`）。写操作失败后先回读状态，确认没生效才重发｜实测｜2026-12-04｜已验证
+- 开通分身「评论」场景10分钟后，开通前的20条旧评论一条都没被分身回复：场景只管新消息｜实测｜2026-12-04｜已验证（新评论的回复质量待观察）
+- 代回评论前必查已有回复：最近20条评论里有3条本人早就回过（`comment reply-list` 能看到）｜实测｜2026-12-04｜已验证
+- `search users` 的 `uid` 和作品上的 `OpenUserId` 是两套 ID，按昵称找人会撞同名（「花叔」搜出3个账号）；`account.py` 用 OpenUserId 多数票留作品、同名时列候选｜实测｜2026-12-04｜已验证
+- 最近一天发布的视频多数还没有文稿（`search video --publish-time 1` 10条里2条有）｜实测｜2026-12-04｜已验证
+- `search video` 偶发报「PC device identity unavailable: DID and IID are required」，单独重试即恢复，不是登录失效｜实测｜2026-12-04｜单次观察
+- 搜敏感词（实测「擦边」）返回的就是平台审核后的普通搜索结果：第一页多为吐槽、普法、辟谣，第二页有跳舞类；按赞排序只在第一页成立，翻页后不再降序｜实测＋独立审校｜2026-12-04｜已验证
+- `hot.py` 输出的 `transcript` 固定截断到 1500 字符（脚本行为，不是接口上限；要全文稿得另跑 `video text` 或 `breakdown.py`）｜WorkBuddy 里的 agent 读脚本＋实测 75 条多条恰为 1500｜2026-12-04｜已验证
+- 宿主自带浏览器能力时（实测豆包工作），对标账号可能直接走浏览器读主页而不是 `account.py`；想用 CLI 路径就在提问里说「只用抖音CLI」｜实测｜2026-12-04｜单次观察
+- 接口请求路径里带 doubao（如 `/dy_open_api/v1/doubao/video/view_list/`、`/v1/doubao/comment/comment_list/`）｜实测｜2026-12-04｜已验证
+
+- 文稿不是每条都有：`high_quality_text` 由抖音生成，抽 73 条搜索结果 57 条有（约八成），自己最近 7 条视频 4 条有；没有文稿时 `video text` 直接报 `err_no=28001007 item_id not available`，旧版 breakdown.py 会整个崩掉，读者以为「CLI拿不到文稿」就自己去转音频。v1.0.1 起 breakdown 接住这个错并标 `transcript_status: missing`，hot.py 标 `has_transcript` 并打印覆盖率｜公众号读者反馈＋实测｜2026-12-04｜已验证
+
+- 登录有两层：access token约6小时到期，到期后业务命令自动用续期票据续上（2026-12-04 19:25到期，19:27照常跑通，expires_at变成次日01:27）；但抖音开放平台12-03发布文章写明「一次扫码登录的有效期为1天，超出后Agent将向你重新发起登录请求」。**2026-12-05 18:45 实测到期失效**（credential_status=expired，token_expired，须重新扫码）｜实测＋抖音开放平台发布文章｜2026-12-04 记，2026-12-06 已验证
+- **重大变更：2026-12-06 CLI 自动升级 1.0.6→1.0.12，命令面大幅收窄**：全局只剩 `auth/self/user/video`（user 仅查收藏，video 仅 list/parse/text）；`upload`/`publish`/`search`/`comment`/`history`/`avatar` 全部 `unknown command`。12-04 实测跑通的搜索/评论/观看历史/分身/投稿在新版命令面已不可用，旧二进制被升级覆盖。对外引用这些能力必须标注「2026-12-04 实测、CLI 1.0.6」日期口径；`publish_prep.py` 等脚本对新版 CLI 会直接失效｜本机实测（auth status + video --help + publish 实探）｜2026-12-06｜已验证
+
+## 2026-12-04 第二轮实测（CLI 1.0.6，macOS arm64）
+
+- CLI 1.0.6 实测：二进制 `~/.local/bin/douyin-open-cli`，官方自带 skill 在 `~/.agents/skills/douyin-open-cli/`；`auth login --begin` 拿二维码 PNG、`--complete` 轮询的非阻塞流程可用，扫码后 `auth status` missing_scopes=0｜本机实测｜2026-12-04｜已验证
+- `search users` 偶发 REQUEST_TIMEOUT、`video get` 偶发 HTTP 502 非 JSON 响应；都是上游瞬时错误，只读命令单独重试即恢复，account.py 内未自带重试，失败后手动重跑整条脚本即可｜本机实测｜2026-12-04｜已验证
+- `render_card.py` 依赖 python 版 playwright；本机若没装 playwright 包，可改用系统 Google Chrome 无头截图出卡：先生成 HTML，再 `Chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --window-size=1080,1440 --screenshot=out.png file://...`，已验证三版式都能出图｜本机实测｜2026-12-04｜已验证
+- 照妖镜卡片：反差条目给到 6 条会超出 1440px 版面（医嘱/备注被裁）；5 条短文案 + 收紧字号行距可完整落地｜本机实测｜2026-12-04｜已验证
+- `digest.py --days 1` 当天视频 8/8 无文稿（复现「当天新视频大多还没生成文稿」），只能按标题判断｜本机实测｜2026-12-04｜已验证
+- 样本账号（星明AI）：近30天观看372、点赞66、收藏8、评论历史20、关注30；`video list` 接口返回5条，主页 AwemeCount=6｜本机实测｜2026-12-04｜单次观察
+
+## 用户偏好
+
+（还没有）
