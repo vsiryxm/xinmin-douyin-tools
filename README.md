@@ -11,6 +11,30 @@
 
 > CLI 1.0.12 起搜索、评论、观看历史、投稿、分身命令已被抖音官方移除，本工具箱只装能跑的功能。
 
+## 效果一览
+
+以下均为 2026-12 用真实账号实测的产出示例。1.0.12 起搜索、观看历史接口已下线，热点扫描等依赖它们的产出不再可复现；作品复盘、视频拆解、收藏盘点、数据卡照常可用。
+
+**作品复盘**：全量作品表格 + 互动结构分型 + 统计块：
+
+<img src="assets/demo-works-review.png" alt="作品复盘表示例" width="820">
+
+**账号体检**：数据诊断报告（24 小时分布、临床所见、医嘱）：
+
+<img src="assets/demo-account-checkup.png" alt="账号体检报告示例" width="820">
+
+**热点扫描**（1.0.6 时代产出，搜索接口已下线）：
+
+<img src="assets/demo-hot-top8.png" alt="热点 Top8 示例" width="820">
+
+**终端交互**：真实命令行输出，未做删改：
+
+<img src="assets/demo-terminal-cli.png" alt="终端命令演示" width="820">
+
+**数据卡**：HUD 深色风三种版式（体检面板 / 小票 / 封面）：
+
+<img src="assets/card-sample.png" alt="数据卡·体检面板" width="260"> <img src="assets/card-receipt.png" alt="数据卡·小票" width="260"> <img src="assets/card-cover.png" alt="数据卡·封面" width="260">
+
 ## 安装
 
 1. 让你的 AI 助手装上抖音开放 CLI（安装指南：https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md ），用抖音 APP 扫码登录（授权 1 天过期，过期重扫）。
