@@ -30,9 +30,9 @@
 
 抖音搜「星明AI」，或扫码关注——AI 入门、AI 应用案例，持续更新：
 
-![关注星明AI](assets/douyin-qrcode.jpg)
+<img src="assets/douyin-qrcode.jpg" alt="关注星明AI" width="220">
 
-## 出身与致谢
+## 来源与致谢
 
 本工具箱基于花叔开源的 [huashu-douyin-kit](https://github.com/alchaincyf/huashu-douyin-kit)（MIT 协议）改装：保留部分功能框架与脚本思路，替换品牌与视觉风格（数据卡为自有 HUD 视觉系统），并按抖音 CLI 1.0.12 现状重写。原始版权声明见 `LICENSE`。感谢花叔的开源贡献。
 
