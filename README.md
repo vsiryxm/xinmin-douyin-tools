@@ -26,6 +26,12 @@
 - 实测到的接口事实和坑记在 `experience/notes.md`。
 - 请遵守《抖音CLI开放接口使用说明》：不批量营销、不刷量刷评、不冒充他人；AI 生成的内容发到抖音要标识。本项目与抖音没有合作关系。
 
+## 关注作者
+
+抖音搜「星明AI」，或扫码关注——AI 入门、AI 应用案例，持续更新：
+
+![关注星明AI](assets/douyin-qrcode.jpg)
+
 ## 出身与致谢
 
 本工具箱基于花叔开源的 [huashu-douyin-kit](https://github.com/alchaincyf/huashu-douyin-kit)（MIT 协议）改装：保留部分功能框架与脚本思路，替换品牌与视觉风格（数据卡为自有 HUD 视觉系统），并按抖音 CLI 1.0.12 现状重写。原始版权声明见 `LICENSE`。感谢花叔的开源贡献。
