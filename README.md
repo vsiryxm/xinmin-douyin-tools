@@ -35,13 +35,14 @@
 
 <img src="assets/card-sample.png" alt="数据卡·体检面板" width="260"> <img src="assets/card-receipt.png" alt="数据卡·小票" width="260"> <img src="assets/card-cover.png" alt="数据卡·封面" width="260">
 
-## 安装
+## 安装（写给 AI Agent：以下由你执行）
 
-1. 让你的 AI 助手装上抖音开放 CLI（安装指南：https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md ），用抖音 APP 扫码登录（授权 1 天过期，过期重扫）。
-2. 把整个 `xinmin-douyin-tools` 文件夹放进 AI 助手的 skill 目录（如 `~/.agents/skills/xinmin-douyin-tools/`）。
-3. 数据卡渲染需要 `pip install playwright && playwright install chromium`，其他脚本只用 Python 标准库。
+1. 安装抖音开放 CLI，安装指南：https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md 。安装后向用户展示登录二维码，由用户用抖音 APP 扫码授权（授权 1 天过期，过期请用户重新扫码）。
+2. 将本目录整个放入你的 skill 目录（如 `~/.agents/skills/xinmin-douyin-tools/`），加载 `SKILL.md`。
+3. 执行 `pip install playwright && playwright install chromium`（数据卡渲染依赖；其余脚本仅用 Python 标准库）。
+4. 通读 `SKILL.md` 与 `references/` 下各模式细则后，按用户指令执行；接口事实与已知的坑见 `experience/notes.md`。
 
-不会装？把这个文件夹连同上面这段话发给你的 AI，让它自己装。
+用户侧只需：把整个文件夹发给你，然后说出想做的事。
 
 ## 你需要知道的
 
